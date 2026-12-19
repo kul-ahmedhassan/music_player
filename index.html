@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مشغل الموسيقى</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050608;
+      --card: #0e1116;
+      --card-2: #151922;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #8b95a5;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #f43f5e;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Cairo", "Inter", system-ui, sans-serif;
+      padding: 16px 14px 44px;
+    }
+    html[lang="en"] body { font-family: "Inter", "Cairo", system-ui, sans-serif; }
+
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* Top bar */
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: #000; border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .logo svg { width: 22px; height: 22px; fill: #ffffff; }
+    
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .menu-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      font-size: 18px;
+      font-weight: 800;
+      display: grid; place-items: center;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .dropdown {
+      position: absolute;
+      top: 46px;
+      inset-inline-end: 0;
+      width: 220px;
+      background: #12161f;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      z-index: 50;
+    }
+    .dropdown button,
+    .dropdown a {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: start;
+      cursor: pointer;
+    }
+    .dropdown button:hover,
+    .dropdown a:hover { background: rgba(255, 255, 255, 0.06); }
+    .dropdown .sep {
+      height: 1px;
+      background: var(--line);
+      margin: 4px 6px;
+    }
+    .dropdown .danger-item { color: #fda4af; }
+
+    /* Cards & inputs */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    .auth { max-width: 420px; margin: 28px auto 0; }
+    .auth h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
+    .auth p { margin: 0 0 16px; color: var(--muted); font-size: 13px; text-align: center; }
+
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 14px;
+      border: 1px solid var(--line);
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 9px; border-radius: 9px; font-weight: 700; font-family: inherit; cursor: pointer;
+    }
+    .seg button.active { background: var(--card-2); color: var(--text); }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    input {
+      width: 100%; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 13px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .field { margin-bottom: 11px; }
+
+    .btn {
+      border: 0; border-radius: 12px; padding: 10px 15px;
+      font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-main { width: 100%; background: var(--text); color: var(--bg); }
+    .btn-soft { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
+    .btn-del { background: rgba(244, 63, 94, 0.08); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.25); }
+
+    .muted { color: var(--muted); font-size: 12px; }
+
+    /* Player */
+    .np { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
+    .art {
+      width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0;
+      background: var(--card-2); border: 1px solid var(--line);
+      display: grid; place-items: center;
+    }
+    .art svg { width: 26px; height: 26px; fill: var(--muted); }
+    .np-title { font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .np-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .seek { width: 100%; accent-color: var(--accent); cursor: pointer; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.1); }
+    .time { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); direction: ltr; margin-top: 5px; }
+
+    /* Controls (SVG Based) */
+    .ctrls {
+      display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 14px;
+    }
+    .cbtn {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid var(--line); background: var(--card-2); color: var(--text);
+      display: grid; place-items: center; cursor: pointer; position: relative;
+    }
+    .cbtn svg { width: 18px; height: 18px; fill: currentColor; }
+    .cbtn.big { width: 54px; height: 54px; background: var(--text); color: var(--bg); border: 0; }
+    .cbtn.big svg { width: 22px; height: 22px; fill: currentColor; }
+    .cbtn.on { border-color: var(--accent-2); color: var(--accent-2); }
+    .badge {
+      position: absolute; bottom: 4px; right: 8px;
+      font-size: 9px; font-weight: 900; line-height: 1;
+    }
+
+    /* Single File Picker only */
+    .pick-box-lone {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      background: var(--card-2); border: 1px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 14px; padding: 24px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
+      text-align: center; transition: background 0.2s;
+    }
+    .pick-box-lone:hover { background: rgba(255, 255, 255, 0.03); }
+    .pick-box-lone svg { width: 28px; height: 28px; fill: var(--accent); }
+
+    .msg {
+      margin-top: 10px; padding: 9px 12px; border-radius: 11px;
+      background: var(--card-2); font-size: 12px; color: var(--muted); word-break: break-word;
+    }
+    .msg.err { color: #fecdd3; background: rgba(244,63,94,0.12); }
+    .msg.ok { color: #bbf7d0; background: rgba(34,197,94,0.12); }
+
+    /* Track item */
+    .track {
+      background: var(--card-2);
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .track.active { border-color: var(--accent); }
+    .t-info { min-width: 0; flex: 1; margin-bottom: 10px; }
+    .t-title { font-weight: 700; font-size: 14px; word-break: break-all; }
+    .t-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .t-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .t-actions button { font-size: 11px; padding: 6px 10px; border-radius: 8px; }
+
+    /* Modal / Overlay */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+      display: grid; place-items: center; padding: 16px; z-index: 100;
+    }
+    .modal-content {
+      background: #12161f; border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px; padding: 18px; width: 100%; max-width: 380px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo">
+          <!-- سماعات الرأس المستوحاة من الصورة -->
+          <svg viewBox="0 0 24 24">
+            <path d="M12,2A9,9,0,0,0,3,11v4.5A2.5,2.5,0,0,0,5.5,18H7a1,1,0,0,0,1-1V12a1,1,0,0,0-1-1H5V11a7,7,0,0,1,14,0v1H17a1,1,0,0,0-1,1v5a1,1,0,0,0,1,1h1.5A2.5,2.5,0,0,0,21,15.5V11A9,9,0,0,0,12,2Z"/>
+          </svg>
+        </div>
+        <span data-i="appName">مشغل الموسيقى</span>
+      </div>
+
+      <div class="top-actions">
+        <button id="lang-btn" class="pill" type="button">EN</button>
+        <button id="menu-btn" class="menu-btn hidden" type="button" aria-label="Menu">⋮</button>
+      </div>
+
+      <div id="dropdown" class="dropdown hidden">
+        <button id="nav-home" type="button" data-i="navHome">الصفحة الرئيسية</button>
+        <button id="nav-pass" type="button" data-i="navPass">تغيير كلمة المرور</button>
+        <a href="https://www.instagram.com/i6sz_?gwpx=MWU2cnNwMW5lb2Y1aQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" data-i="navContact">التواصل مع المطور</a>
+        <div class="sep"></div>
+        <button id="nav-logout" class="danger-item" type="button" data-i="logout">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <!-- AUTH -->
+    <div id="auth-box" class="card auth">
+      <h1 data-i="authTitle">تسجيل الدخول</h1>
+      <p data-i="authSub">حسابك يحفظ قائمة الروابط على كل أجهزتك</p>
+      <div class="seg">
+        <button id="tab-login" class="active" type="button" data-i="login">دخول</button>
+        <button id="tab-signup" type="button" data-i="signup">حساب جديد</button>
+      </div>
+      <div class="field">
+        <label for="email" data-i="email">البريد الإلكتروني</label>
+        <input id="email" type="email" autocomplete="email" placeholder="name@example.com" />
+      </div>
+      <div class="field">
+        <label for="pass" data-i="pass">كلمة المرور</label>
+        <input id="pass" type="password" autocomplete="current-password" placeholder="••••••" />
+      </div>
+      <button id="auth-submit" class="btn btn-main" type="button" data-i="login">دخول</button>
+      <div id="auth-msg" class="msg">جاهز</div>
+    </div>
+
+    <!-- APP -->
+    <div id="app-box" class="hidden">
+      <!-- HOME VIEW -->
+      <div id="view-home">
+        <!-- PLAYER -->
+        <div class="card">
+          <div class="np">
+            <div class="art">
+              <svg viewBox="0 0 24 24"><path d="M12,3V13.55A4,4,0,1,0,14,17V7h4V3Z"/></svg>
+            </div>
+            <div style="min-width:0; flex:1;">
+              <div id="np-title" class="np-title" data-i="none">لم يتم اختيار أغنية</div>
+              <div id="np-sub" class="np-sub">—</div>
+            </div>
+          </div>
+          <input id="seek" class="seek" type="range" min="0" max="100" value="0" />
+          <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+          
+          <div class="ctrls">
+            <!-- Shuffle -->
+            <button id="btn-shuffle" class="cbtn" type="button" title="Shuffle">
+              <svg viewBox="0 0 24 24"><path d="M10.59,9.17,5.41,4,4,5.41l5.17,5.17ZM14.5,4l2.04,2.04L4,18.59,5.41,20,17.96,7.46,20,9.5V4Zm.33,9.75-1.41,1.41,3.13,3.13L14.5,20H20V14.5l-2.04,2.04Z"/></svg>
+            </button>
+            <!-- Prev -->
+            <button id="btn-prev" class="cbtn" type="button" title="Previous">
+              <svg viewBox="0 0 24 24"><path d="M6,6h2v12H6Zm3.5,6L18,18V6Z"/></svg>
+            </button>
+            <!-- Play/Pause -->
+            <button id="btn-play" class="cbtn big" type="button" title="Play">
+              <svg id="play-svg" viewBox="0 0 24 24"><path d="M8,5v14l11-7Z"/></svg>
+            </button>
+            <!-- Next -->
+            <button id="btn-next" class="cbtn" type="button" title="Next">
+              <svg viewBox="0 0 24 24"><path d="M6,18l8.5-6L6,6Zm10-12h2v12h-2Z"/></svg>
+            </button>
+            <!-- Repeat -->
+            <button id="btn-repeat" class="cbtn" type="button" title="Repeat">
+              <svg viewBox="0 0 24 24"><path d="M7,7h10v3l4-4-4-4v3H5v6h2V7Zm10,10H7v-3l-4,4,4,4v-3h12v-6h-2v4Z"/></svg>
+              <span id="rep-badge" class="badge"></span>
+            </button>
+          </div>
+          <audio id="audio" preload="metadata"></audio>
+        </div>
+
+        <!-- FILE PICKER ONLY -->
+        <div class="card">
+          <label class="pick-box-lone">
+            <svg viewBox="0 0 24 24"><path d="M19,13H13v6H11V13H5V11h6V5h2v6h6Z"/></svg>
+            <span data-i="pickFile">اختيار من الملفات</span>
+            <input id="file-input" type="file" accept="audio/*,video/*" multiple hidden />
+          </label>
+          <div id="app-msg" class="msg">جاهز</div>
+        </div>
+
+        <!-- PLAYLIST -->
+        <div class="card">
+          <div style="font-weight:800; margin-bottom:6px;" data-i="listTitle">قائمة التشغيل</div>
+          <div id="list"></div>
+        </div>
+      </div>
+
+      <!-- CHANGE PASSWORD VIEW -->
+      <div id="view-pass" class="card hidden" style="max-width:440px; margin:16px auto 0;">
+        <h2 style="margin:0 0 14px; font-size:19px;" data-i="navPass">تغيير كلمة المرور</h2>
+        <div class="field">
+          <label for="old-pass" data-i="oldPass">كلمة المرور القديمة</label>
+          <input id="old-pass" type="password" autocomplete="current-password" placeholder="••••••" />
+        </div>
+        <div class="field">
+          <label for="new-pass" data-i="newPass">كلمة المرور الجديدة</label>
+          <input id="new-pass" type="password" autocomplete="new-password" placeholder="••••••" />
+        </div>
+        <button id="btn-change-pass" class="btn btn-main" type="button" data-i="updatePassBtn">تحديث كلمة المرور</button>
+        <div id="pass-msg" class="msg" data-i="passReady">أدخل كلمة المرور القديمة والجديدة.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RENAME MODAL -->
+  <div id="rename-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <h3 style="margin:0 0 12px; font-size:16px;" data-i="renameTitle">تعديل اسم الأغنية</h3>
+      <input id="rename-input" type="text" placeholder="..." style="margin-bottom:14px;" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button id="rename-cancel" class="btn btn-soft" type="button" data-i="cancel">إلغاء</button>
+        <button id="rename-save" class="btn btn-accent" type="button" data-i="save">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      EmailAuthProvider,
+      reauthenticateWithCredential,
+      updatePassword
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDID0YIXaNBvsvFcown60eWz6Awab0Ig_c",
+      authDomain: "music-offical.firebaseapp.com",
+      projectId: "music-offical",
+      storageBucket: "music-offical.firebasestorage.app",
+      messagingSenderId: "98648154973",
+      appId: "1:98648154973:web:1a86b6695d207e9d5c7eb4",
+      measurementId: "G-52S10GH0TW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const dict = {
+      ar: {
+        appName: "مشغل الموسيقى", toggle: "EN",
+        navHome: "الصفحة الرئيسية", navPass: "تغيير كلمة المرور",
+        navContact: "التواصل مع المطور", logout: "تسجيل الخروج",
+        oldPass: "كلمة المرور القديمة", newPass: "كلمة المرور الجديدة",
+        updatePassBtn: "تحديث كلمة المرور",
+        passReady: "أدخل كلمة المرور القديمة والجديدة.",
+        passUpdated: "تم تحديث كلمة المرور بنجاح.",
+        passErrLen: "كلمة المرور الجديدة لازم 6 أحرف أو أكثر.",
+        authTitle: "تسجيل الدخول", signupTitle: "حساب جديد",
+        authSub: "حسابك يحفظ قائمة الروابط على كل أجهزتك",
+        login: "دخول", signup: "حساب جديد", email: "البريد الإلكتروني", pass: "كلمة المرور",
+        none: "لم يتم اختيار أغنية",
+        pickFile: "اختيار من الملفات",
+        listTitle: "قائمة التشغيل", empty: "القائمة فارغة.",
+        play: "تشغيل", del: "حذف", edit: "تعديل الاسم",
+        localTag: "محلي (هذا الجهاز)", cloudTag: "سحابي",
+        repOff: "التكرار: متوقف", repAll: "التكرار: الكل", repOne: "التكرار: أغنية واحدة",
+        shufOn: "وضع العشوائي: مفعّل", shufOff: "وضع العشوائي: متوقف",
+        needCreds: "تأكد من الإيميل وكلمة المرور (6+ أحرف).",
+        addedLocal: "تمت إضافة الملفات محلياً للتشغيل.",
+        playErr: "تعذر تشغيل هذا الملف.",
+        renameTitle: "تعديل اسم الأغنية", cancel: "إلغاء", save: "حفظ"
+      },
+      en: {
+        appName: "Music Player", toggle: "AR",
+        navHome: "Home", navPass: "Change Password",
+        navContact: "Contact Developer", logout: "Sign Out",
+        oldPass: "Old Password", newPass: "New Password",
+        updatePassBtn: "Update Password",
+        passReady: "Enter your old and new password.",
+        passUpdated: "Password updated successfully.",
+        passErrLen: "New password must be at least 6 characters.",
+        authTitle: "Sign In", signupTitle: "Create Account",
+        authSub: "Your account syncs URL tracks across devices",
+        login: "Sign In", signup: "Sign Up", email: "Email", pass: "Password",
+        none: "No track selected",
+        pickFile: "Choose from Files",
+        listTitle: "Playlist", empty: "Playlist is empty.",
+        play: "Play", del: "Delete", edit: "Rename",
+        localTag: "Local (device)", cloudTag: "Cloud",
+        repOff: "Repeat: Off", repAll: "Repeat: All", repOne: "Repeat: One",
+        shufOn: "Shuffle: On", shufOff: "Shuffle: Off",
+        needCreds: "Enter a valid email and 6+ char password.",
+        addedLocal: "Local files added for playback.",
+        playErr: "Could not play this file.",
+        renameTitle: "Edit Song Title", cancel: "Cancel", save: "Save"
+      }
+    };
+
+    let lang = localStorage.getItem("mo_lang") || "ar";
+    let mode = "login";
+    let repeatMode = 0; // 0: off, 1: all, 2: one
+    let shuffleMode = false;
+    let cloudTracks = [];
+    let localTracks = [];
+    let allTracks = [];
+    let curIdx = -1;
+    let unsub = null;
+    let editingTrack = null;
+
+    const $ = (id) => document.getElementById(id);
+    const audio = $("audio");
+    const seek = $("seek");
+    const dropdown = $("dropdown");
+
+    function msg(el, text, kind = "") {
+      el.textContent = text;
+      el.className = "msg" + (kind ? " " + kind : "");
+    }
+
+    function applyLang() {
+      const t = dict[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.title = t.appName;
+      $("lang-btn").textContent = t.toggle;
+      document.querySelectorAll("[data-i]").forEach((el) => {
+        const k = el.dataset.i;
+        if (t[k]) el.textContent = t[k];
+      });
+      document.querySelectorAll("[data-ph]").forEach((el) => {
+        const k = el.dataset.ph;
+        if (t[k]) el.placeholder = t[k];
+      });
+      $("auth-box").querySelector("h1").textContent = mode === "login" ? t.authTitle : t.signupTitle;
+      renderList();
+    }
+
+    function showView(view) {
+      dropdown.classList.add("hidden");
+      $("view-home").classList.toggle("hidden", view !== "home");
+      $("view-pass").classList.toggle("hidden", view !== "pass");
+    }
+
+    $("menu-btn").onclick = (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle("hidden");
+    };
+    document.addEventListener("click", (e) => {
+      if (!dropdown.contains(e.target) && e.target !== $("menu-btn")) {
+        dropdown.classList.add("hidden");
+      }
+    });
+    $("nav-home").onclick = () => showView("home");
+    $("nav-pass").onclick = () => showView("pass");
+
+    $("btn-change-pass").onclick = async () => {
+      const t = dict[lang];
+      const user = auth.currentUser;
+      if (!user) return;
+      const oldP = $("old-pass").value;
+      const newP = $("new-pass").value;
+      if (!oldP || newP.length < 6) return msg($("pass-msg"), t.passErrLen, "err");
+      try {
+        const cred = EmailAuthProvider.credential(user.email, oldP);
+        await reauthenticateWithCredential(user, cred);
+        await updatePassword(user, newP);
+        $("old-pass").value = "";
+        $("new-pass").value = "";
+        msg($("pass-msg"), t.passUpdated, "ok");
+      } catch (e) {
+        msg($("pass-msg"), e.code || e.message, "err");
+      }
+    };
+
+    $("lang-btn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("mo_lang", lang); applyLang(); };
+    $("tab-login").onclick = () => { mode = "login"; $("tab-login").classList.add("active"); $("tab-signup").classList.remove("active"); applyLang(); };
+    $("tab-signup").onclick = () => { mode = "signup"; $("tab-signup").classList.add("active"); $("tab-login").classList.remove("active"); applyLang(); };
+
+    $("auth-submit").onclick = async () => {
+      const t = dict[lang];
+      const email = $("email").value.trim();
+      const pass = $("pass").value;
+      if (!email.includes("@") || pass.length < 6) return msg($("auth-msg"), t.needCreds, "err");
+      try {
+        if (mode === "login") await signInWithEmailAndPassword(auth, email, pass);
+        else await createUserWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        msg($("auth-msg"), e.code || e.message, "err");
+      }
+    };
+
+    $("nav-logout").onclick = async () => {
+      dropdown.classList.add("hidden");
+      if (unsub) unsub();
+      audio.pause();
+      await signOut(auth);
+    };
+
+    function addLocalFiles(files) {
+      const t = dict[lang];
+      for (const f of files) {
+        const url = URL.createObjectURL(f);
+        localTracks.unshift({
+          id: "local_" + crypto.randomUUID(),
+          title: f.name.replace(/\.[^/.]+$/, ""),
+          artist: t.localTag,
+          url,
+          isLocal: true
+        });
+      }
+      mergeAndRender();
+      msg($("app-msg"), t.addedLocal, "ok");
+    }
+
+    $("file-input").onchange = (e) => { if (e.target.files?.length) addLocalFiles(e.target.files); e.target.value = ""; };
+
+    function mergeAndRender() {
+      allTracks = [...localTracks, ...cloudTracks];
+      renderList();
+    }
+
+    function playAt(i) {
+      if (i < 0 || i >= allTracks.length) return;
+      curIdx = i;
+      const tr = allTracks[i];
+      $("np-title").textContent = tr.title;
+      $("np-sub").textContent = tr.artist || (tr.isLocal ? dict[lang].localTag : dict[lang].cloudTag);
+      audio.src = tr.url;
+      audio.play().catch(() => msg($("app-msg"), dict[lang].playErr, "err"));
+      renderList();
+    }
+
+    $("btn-play").onclick = () => {
+      if (!audio.src && allTracks.length) return playAt(0);
+      audio.paused ? audio.play().catch(() => {}) : audio.pause();
+    };
+
+    $("btn-prev").onclick = () => {
+      if (!allTracks.length) return;
+      if (shuffleMode) {
+        playAt(Math.floor(Math.random() * allTracks.length));
+      } else {
+        playAt((curIdx - 1 + allTracks.length) % allTracks.length);
+      }
+    };
+
+    $("btn-next").onclick = () => {
+      if (!allTracks.length) return;
+      if (shuffleMode) {
+        playAt(Math.floor(Math.random() * allTracks.length));
+      } else {
+        playAt((curIdx + 1) % allTracks.length);
+      }
+    };
+
+    $("btn-repeat").onclick = () => {
+      repeatMode = (repeatMode + 1) % 3;
+      const btn = $("btn-repeat");
+      const badge = $("rep-badge");
+      btn.classList.toggle("on", repeatMode !== 0);
+      badge.textContent = repeatMode === 2 ? "1" : "";
+      const t = dict[lang];
+      msg($("app-msg"), repeatMode === 0 ? t.repOff : repeatMode === 1 ? t.repAll : t.repOne);
+    };
+
+    $("btn-shuffle").onclick = () => {
+      shuffleMode = !shuffleMode;
+      $("btn-shuffle").classList.toggle("on", shuffleMode);
+      msg($("app-msg"), shuffleMode ? dict[lang].shufOn : dict[lang].shufOff);
+    };
+
+    audio.onplay = () => {
+      $("play-svg").innerHTML = `<path d="M6,19h4V5H6Zm8-14v14h4V5Z"/>`; // Pause icon
+    };
+    audio.onpause = () => {
+      $("play-svg").innerHTML = `<path d="M8,5v14l11-7Z"/>`; // Play icon
+    };
+    audio.ontimeupdate = () => {
+      if (audio.duration) seek.value = (audio.currentTime / audio.duration) * 100;
+      const fmt = (s) => isFinite(s) ? `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}` : "0:00";
+      $("cur").textContent = fmt(audio.currentTime);
+      $("dur").textContent = fmt(audio.duration);
+    };
+    seek.oninput = () => { if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration; };
+    audio.onended = () => {
+      if (repeatMode === 2) return playAt(curIdx);
+      if (shuffleMode && allTracks.length) return playAt(Math.floor(Math.random() * allTracks.length));
+      if (curIdx + 1 < allTracks.length) return playAt(curIdx + 1);
+      if (repeatMode === 1 && allTracks.length) return playAt(0);
+    };
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    function openRenameModal(track) {
+      editingTrack = track;
+      $("rename-input").value = track.title;
+      $("rename-modal").classList.remove("hidden");
+    }
+
+    $("rename-cancel").onclick = () => {
+      $("rename-modal").classList.add("hidden");
+      editingTrack = null;
+    };
+
+    $("rename-save").onclick = async () => {
+      const newTitle = $("rename-input").value.trim();
+      if (!newTitle || !editingTrack) return;
+      if (editingTrack.isLocal) {
+        editingTrack.title = newTitle;
+        const idx = localTracks.findIndex(t => t.id === editingTrack.id);
+        if (idx !== -1) localTracks[idx].title = newTitle;
+        if (curIdx !== -1 && allTracks[curIdx].id === editingTrack.id) {
+          $("np-title").textContent = newTitle;
+        }
+        mergeAndRender();
+      } else if (auth.currentUser) {
+        await updateDoc(doc(db, "users", auth.currentUser.uid, "tracks", editingTrack.id), {
+          title: newTitle
+        });
+      }
+      $("rename-modal").classList.add("hidden");
+      editingTrack = null;
+    };
+
+    function renderList() {
+      const t = dict[lang];
+      const box = $("list");
+      box.innerHTML = "";
+      if (!allTracks.length) {
+        box.innerHTML = `<div class="muted" style="padding:14px 0; text-align:center;">${t.empty}</div>`;
+        return;
+      }
+      allTracks.forEach((tr, i) => {
+        const div = document.createElement("div");
+        div.className = "track" + (i === curIdx ? " active" : "");
+        const tag = tr.isLocal ? t.localTag : (tr.artist || t.cloudTag);
+        div.innerHTML = `
+          <div class="t-info">
+            <div class="t-title">${esc(tr.title)}</div>
+            <div class="t-meta">${esc(tag)}</div>
+          </div>
+          <div class="t-actions">
+            <button class="btn btn-soft act-play">${t.play}</button>
+            <button class="btn btn-soft act-edit">${t.edit}</button>
+            <button class="btn btn-del act-del">${t.del}</button>
+          </div>
+        `;
+        div.querySelector(".act-play").onclick = () => playAt(i);
+        div.querySelector(".act-edit").onclick = () => openRenameModal(tr);
+        div.querySelector(".act-del").onclick = async () => {
+          if (tr.isLocal) {
+            URL.revokeObjectURL(tr.url);
+            localTracks = localTracks.filter((x) => x.id !== tr.id);
+            mergeAndRender();
+          } else if (auth.currentUser) {
+            await deleteDoc(doc(db, "users", auth.currentUser.uid, "tracks", tr.id));
+          }
+        };
+        box.appendChild(div);
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsub) { unsub(); unsub = null; }
+      if (!user) {
+        $("auth-box").classList.remove("hidden");
+        $("app-box").classList.add("hidden");
+        $("menu-btn").classList.add("hidden");
+        dropdown.classList.add("hidden");
+        cloudTracks = [];
+        mergeAndRender();
+        return;
+      }
+      $("auth-box").classList.add("hidden");
+      $("app-box").classList.remove("hidden");
+      $("menu-btn").classList.remove("hidden");
+      showView("home");
+      const q = query(collection(db, "users", user.uid, "tracks"), orderBy("createdAt", "desc"));
+      unsub = onSnapshot(q, (snap) => {
+        cloudTracks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        mergeAndRender();
+      }, (e) => msg($("app-msg"), e.code || e.message, "err"));
+    });
+
+    applyLang();
+  </script>
+</body>
+</html>
